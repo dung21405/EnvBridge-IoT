@@ -1,0 +1,206 @@
+0h ( 86544) load[0m
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x2a (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2810,len:0x1860
+load:0x403c8700,len:0x4
+load:0x403c8704,len:0xce8
+load:0x403cb700,len:0x2eb4
+entry 0x403c8918
+[0;32mI (27) boot: ESP-IDF v5.3.6-634-g405744f0730 2nd stage bootloader[0m
+[0;32mI (27) boot: compile time Dec  4 2026 10:50:11[0m
+[0;32mI (27) boot: Multicore bootloader[0m
+[0;32mI (31) boot: chip revision: v0.2[0m
+[0;32mI (35) boot: efuse block revision: v1.3[0m
+[0;32mI (40) boot.esp32s3: Boot SPI Speed : 80MHz[0m
+[0;32mI (45) boot.esp32s3: SPI Mode       : DIO[0m
+[0;32mI (49) boot.esp32s3: SPI Flash Size : 2MB[0m
+[0;32mI (54) boot: Enabling RNG early entropy source...[0m
+[0;32mI (59) boot: Partition Table:[0m
+[0;32mI (63) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (70) boot:  0 nvs              WiFi data        01 02 00009000 00006000[0m
+[0;32mI (78) boot:  1 phy_init         RF data          01 01 0000f000 00001000[0m
+[0;32mI (85) boot:  2 factory          factory app      00 00 00010000 00177000[0m
+[0;32mI (93) boot: End of partition table[0m
+[0;32mI (97) esp_image: segment 0: paddr=00010020 vaddr=3c060020 size=1b480h (111744) map[0m
+[0;32mI (126) esp_image: segment 1: paddr=0002b4a8 vaddr=3fc99c00 size=04250h ( 16976) load[0m
+[0;32mI (130) esp_image: segment 2: paddr=0002f700 vaddr=40374000 size=00918h (  2328) load[0m
+[0;32mI (132) esp_image: segment 3: paddr=00030020 vaddr=42000020 size=55ecch (351948) map[0m
+[0;32mI (204) esp_image: segment 4: paddr=00085ef4 vaddr=40374918 size=15210h ( 86544) load[0m
+[0;32mI (232) boot: Loaded app from partition at offset 0x10000[0m
+[0;32mI (233) boot: Disabling RNG early entropy source...[0m
+[0;32mI (245) cpu_start: Multicore app[0m
+[0;32mI (254) cpu_start: Pro cpu start user code[0m
+[0;32mI (254) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (254) app_init: Application information:[0m
+[0;32mI (257) app_init: Project name:     gatt_server_demos[0m
+[0;32mI (262) app_init: App version:      1[0m
+[0;32mI (267) app_init: Compile time:     Dec  4 2026 10:50:02[0m
+[0;32mI (273) app_init: ELF file SHA256:  fee7bd4ec...[0m
+[0;32mI (278) app_init: ESP-IDF:          v5.3.6-634-g405744f0730[0m
+[0;32mI (284) efuse_init: Min chip rev:     v0.0[0m
+[0;32mI (289) efuse_init: Max chip rev:     v0.99 [0m
+[0;32mI (294) efuse_init: Chip rev:         v0.2[0m
+[0;32mI (299) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (306) heap_init: At 3FCA0928 len 00048DE8 (291 KiB): RAM[0m
+[0;32mI (312) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM[0m
+[0;32mI (318) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM[0m
+[0;32mI (324) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM[0m
+[0;32mI (332) spi_flash: detected chip: boya[0m
+[0;32mI (335) spi_flash: flash io: dio[0m
+[0;33mW (339) spi_flash: Detected size(16384k) larger than the size in the binary image header(2048k). Using the size in the binary image header.[0m
+[0;32mI (352) sleep: Configure to isolate all GPIO pins in sleep state[0m
+[0;32mI (359) sleep: Enable automatic switching of GPIO sleep configuration[0m
+[0;32mI (366) coexist: coex firmware version: 531931f[0m
+[0;32mI (371) coexist: coexist rom version e7ae62f[0m
+[0;32mI (377) main_task: Started on CPU0[0m
+[0;32mI (387) main_task: Calling app_main()[0m
+[0;32mI (397) BLE_INIT: BT controller compile version [51d9dfd][0m
+[0;32mI (397) BLE_INIT: Using main XTAL as clock source[0m
+[0;32mI (397) BLE_INIT: Feature Config, ADV:1, BLE_50:0, DTM:1, SCAN:1, CCA:0, SMP:1, CONNECT:1[0m
+[0;32mI (407) BLE_INIT: Bluetooth MAC: 98:a3:16:eb:c4:66[0m
+[0;32mI (407) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10[0m
+[0;32mI (467) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(2)[0m
+[0;32mI (557) BLE_BROADCASTER: Broadcaster started successfully[0m
+[0;32mI (557) DHT11: Init DHT11 tai GPIO 4[0m
+[0;32mI (557) DHT11: Task started, period 2000 ms[0m
+[0;32mI (567) main_task: Returned from app_main()[0m
+[0;32mI (1577) BLE_BROADCASTER: DHT11: T=36.5 C, H=49.0 % (packed 5 bytes)[0m
+[0;32mI (3597) BLE_BROADCASTER: DHT11: T=36.9 C, H=49.0 % (packed 5 bytes)[0m
+[0;32mI (5617) BLE_BROADCASTER: DHT11: T=36.9 C, H=49.0 % (packed 5 bytes)[0m
+[0;32mI (7637) BLE_BROADCASTER: DHT11: T=36.0 C, H=49.0 % (packed 5 bytes)[0m
+[0;32mI (970) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -13 dBm | Temp: 0.0 C | Humi: 0.0 %[0m
+[0;32mI (2990) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -15 dBm | Temp: 0.9 C | Humi: 0.0 %[0m
+[0;32mI (5000) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -14 dBm | Temp: 36.1 C | Humi: 49.0 %[0m
+[0;32mI (6000) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -15 dBm | Temp: 36.1 C | Humi: 49.0 %[0m
+[0;32mI (8010) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -15 dBm | Temp: 36.5 C | Humi: 49.0 %[0m
+[0;32mI (9020) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -14 dBm | Temp: 36.1 C | Humi: 49.0 %[0m
+[0;32mI (11030) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -15 dBm | Temp: 37.1 C | Humi: 49.0 %[0m
+[0;32mI (14050) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -14 dBm | Temp: 37.3 C | Humi: 49.0 %[0m
+[0;32mI (20080) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -17 dBm | Temp: 37.9 C | Humi: 49.0 %[0m
+[0;32mI (22090) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -17 dBm | Temp: 37.8 C | Humi: 49.0 %[0m
+[0;32mI (24100) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -16 dBm | Temp: 37.3 C | Humi: 49.0 %[0m
+[0;32mI (27130) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -16 dBm | Temp: 37.3 C | Humi: 49.0 %[0m
+[0;32mI (30130) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -15 dBm | Temp: 37.6 C | Humi: 49.0 %[0m
+[0;32mI (33150) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -14 dBm | Temp: 38.9 C | Humi: 48.0 %[0m
+[0;32mI (34150) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -14 dBm | Temp: 38.9 C | Humi: 48.0 %[0m
+[0;32mI (36160) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -15 dBm | Temp: 38.1 C | Humi: 48.0 %[0m
+[0;32mI (40170) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -15 dBm | Temp: 38.2 C | Humi: 48.0 %[0m
+[0;32mI (42170) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -15 dBm | Temp: 38.5 C | Humi: 48.0 %[0m
+[0;32mI (43180) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -15 dBm | Temp: 39.9 C | Humi: 47.0 %[0m
+[0;32mI (45190) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -16 dBm | Temp: 39.7 C | Humi: 47.0 %[0m
+[0;32mI (46190) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -16 dBm | Temp: 39.7 C | Humi: 47.0 %[0m
+[0;32mI (48210) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -16 dBm | Temp: 39.7 C | Humi: 47.0 %[0m
+[0;32mI (51220) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -80 dBm | Temp: 39.2 C | Humi: 47.0 %[0m
+[0;32mI (52220) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -16 dBm | Temp: 39.2 C | Humi: 47.0 %[0m
+[0;32mI (54230) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -16 dBm | Temp: 39.9 C | Humi: 47.0 %[0m
+[0;32mI (55230) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -16 dBm | Temp: 40.9 C | Humi: 46.0 %[0m
+[0;32mI (58240) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -18 dBm | Temp: 40.0 C | Humi: 46.0 %[0m
+[0;32mI (60240) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -17 dBm | Temp: 40.5 C | Humi: 46.0 %[0m
+[0;32mI (61250) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -17 dBm | Temp: 40.9 C | Humi: 46.0 %[0m
+[0;32mI (63270) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -18 dBm | Temp: 40.8 C | Humi: 46.0 %[0m
+[0;32mI (64270) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -18 dBm | Temp: 40.8 C | Humi: 46.0 %[0m
+[0;32mI (66280) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -79 dBm | Temp: 40.3 C | Humi: 45.0 %[0m
+[0;32mI (68300) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -19 dBm | Temp: 40.4 C | Humi: 45.0 %[0m
+[0;32mI (69300) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -18 dBm | Temp: 40.8 C | Humi: 45.0 %[0m
+[0;32mI (71320) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -19 dBm | Temp: 40.4 C | Humi: 45.0 %[0m
+[0;32mI (76340) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -19 dBm | Temp: 40.1 C | Humi: 44.0 %[0m
+[0;32mI (77340) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -18 dBm | Temp: 40.2 C | Humi: 44.0 %[0m
+[0;32mI (80350) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -15 dBm | Temp: 40.6 C | Humi: 44.0 %[0m
+[0;32mI (82360) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -20 dBm | Temp: 40.7 C | Humi: 44.0 %[0m
+[0;32mI (83370) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -18 dBm | Temp: 40.3 C | Humi: 44.0 %[0m
+[0;32mI (85380) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -17 dBm | Temp: 40.9 C | Humi: 44.0 %[0m
+[0;32mI (86380) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -16 dBm | Temp: 40.9 C | Humi: 44.0 %[0m
+[0;32mI (88400) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -15 dBm | Temp: 40.1 C | Humi: 44.0 %[0m
+[0;32mI (91410) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -18 dBm | Temp: 40.3 C | Humi: 43.0 %[0m
+[0;32mI (94420) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -16 dBm | Temp: 40.6 C | Humi: 43.0 %[0m
+[0;32mI (96440) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -19 dBm | Temp: 40.0 C | Humi: 43.0 %[0m
+[0;32mI (97440) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -17 dBm | Temp: 40.0 C | Humi: 43.0 %[0m
+[0;32mI (99450) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -80 dBm | Temp: 40.0 C | Humi: 43.0 %[0m
+[0;32mI (100450) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -18 dBm | Temp: 40.0 C | Humi: 43.0 %[0m
+[0;32mI (102460) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -15 dBm | Temp: 40.7 C | Humi: 43.0 %[0m
+[0;32mI (105470) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -15 dBm | Temp: 40.0 C | Humi: 43.0 %[0m
+[0;32mI (108490) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -17 dBm | Temp: 40.9 C | Humi: 42.0 %[0m
+[0;32mI (109490) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -20 dBm | Temp: 40.2 C | Humi: 42.0 %[0m
+[0;32mI (111490) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -19 dBm | Temp: 40.5 C | Humi: 42.0 %[0m
+[0;32mI (112500) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -18 dBm | Temp: 40.5 C | Humi: 42.0 %[0m
+[0;32mI (116530) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -18 dBm | Temp: 40.9 C | Humi: 42.0 %[0m
+[0;32mI (117540) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -18 dBm | Temp: 40.4 C | Humi: 42.0 %[0m
+[0;32mI (119550) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -19 dBm | Temp: 40.9 C | Humi: 42.0 %[0m
+[0;32mI (120550) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -18 dBm | Temp: 40.9 C | Humi: 42.0 %[0m
+[0;32mI (122570) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -18 dBm | Temp: 40.3 C | Humi: 42.0 %[0m
+[0;32mI (124580) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -15 dBm | Temp: 40.6 C | Humi: 42.0 %[0m
+[0;32mI (125580) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -14 dBm | Temp: 40.7 C | Humi: 42.0 %[0m
+[0;32mI (127600) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -17 dBm | Temp: 40.5 C | Humi: 42.0 %[0m
+[0;32mI (130610) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -18 dBm | Temp: 40.5 C | Humi: 41.0 %[0m
+[0;32mI (131610) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -17 dBm | Temp: 40.6 C | Humi: 41.0 %[0m
+[0;32mI (133620) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -18 dBm | Temp: 40.6 C | Humi: 41.0 %[0m
+[0;32mI (134620) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -17 dBm | Temp: 40.6 C | Humi: 41.0 %[0m
+[0;32mI (136640) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -15 dBm | Temp: 40.3 C | Humi: 41.0 %[0m
+[0;32mI (138650) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -18 dBm | Temp: 40.4 C | Humi: 41.0 %[0m
+[0;32mI (139650) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -18 dBm | Temp: 40.4 C | Humi: 41.0 %[0m
+[0;32mI (140650) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -15 dBm | Temp: 40.4 C | Humi: 41.0 %[0m
+[0;32mI (141660) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -15 dBm | Temp: 40.6 C | Humi: 41.0 %[0m
+[0;32mI (142660) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -18 dBm | Temp: 40.6 C | Humi: 41.0 %[0m
+[0;32mI (143660) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -15 dBm | Temp: 40.0 C | Humi: 41.0 %[0m
+[0;32mI (145670) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -14 dBm | Temp: 40.6 C | Humi: 41.0 %[0m
+[0;32mI (148690) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -16 dBm | Temp: 40.9 C | Humi: 41.0 %[0m
+[0;32mI (150700) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -16 dBm | Temp: 40.2 C | Humi: 41.0 %[0m
+[0;32mI (151710) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -18 dBm | Temp: 40.7 C | Humi: 41.0 %[0m
+[0;32mI (153710) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -16 dBm | Temp: 40.4 C | Humi: 41.0 %[0m
+[0;32mI (154710) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -16 dBm | Temp: 40.4 C | Humi: 41.0 %[0m
+[0;32mI (156730) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -23 dBm | Temp: 40.3 C | Humi: 41.0 %[0m
+[0;32mI (157730) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -21 dBm | Temp: 40.5 C | Humi: 41.0 %[0m
+[0;32mI (159740) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -20 dBm | Temp: 40.7 C | Humi: 40.0 %[0m
+[0;32mI (160750) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -25 dBm | Temp: 40.7 C | Humi: 40.0 %[0m
+[0;32mI (162750) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -24 dBm | Temp: 40.5 C | Humi: 40.0 %[0m
+[0;32mI (163760) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -20 dBm | Temp: 40.5 C | Humi: 40.0 %[0m
+[0;32mI (165770) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -23 dBm | Temp: 40.0 C | Humi: 40.0 %[0m
+[0;32mI (168780) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -21 dBm | Temp: 40.0 C | Humi: 40.0 %[0m
+[0;32mI (170800) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -20 dBm | Temp: 40.3 C | Humi: 40.0 %[0m
+[0;32mI (171800) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -16 dBm | Temp: 40.6 C | Humi: 40.0 %[0m
+[0;32mI (173810) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -14 dBm | Temp: 40.5 C | Humi: 40.0 %[0m
+[0;32mI (174820) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -19 dBm | Temp: 40.5 C | Humi: 40.0 %[0m
+[0;32mI (176830) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -80 dBm | Temp: 40.5 C | Humi: 40.0 %[0m
+[0;32mI (177830) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -15 dBm | Temp: 40.9 C | Humi: 40.0 %[0m
+[0;32mI (182850) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -18 dBm | Temp: 40.2 C | Humi: 40.0 %[0m
+[0;32mI (188890) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -19 dBm | Temp: 40.8 C | Humi: 40.0 %[0m
+[0;32mI (191900) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -17 dBm | Temp: 40.9 C | Humi: 40.0 %[0m
+[0;32mI (196930) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -15 dBm | Temp: 40.6 C | Humi: 40.0 %[0m
+[0;32mI (199930) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -18 dBm | Temp: 40.9 C | Humi: 40.0 %[0m
+[0;32mI (200940) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -16 dBm | Temp: 40.1 C | Humi: 40.0 %[0m
+[0;32mI (202950) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -21 dBm | Temp: 40.2 C | Humi: 40.0 %[0m
+[0;32mI (205970) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -16 dBm | Temp: 40.7 C | Humi: 40.0 %[0m
+[0;32mI (207980) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -21 dBm | Temp: 40.0 C | Humi: 40.0 %[0m
+[0;32mI (208980) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -17 dBm | Temp: 40.9 C | Humi: 40.0 %[0m
+[0;32mI (210990) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -15 dBm | Temp: 40.3 C | Humi: 39.0 %[0m
+[0;32mI (214000) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -17 dBm | Temp: 40.7 C | Humi: 39.0 %[0m
+[0;32mI (215010) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -16 dBm | Temp: 40.7 C | Humi: 39.0 %[0m
+[0;32mI (217020) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -19 dBm | Temp: 40.4 C | Humi: 39.0 %[0m
+[0;32mI (218020) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -17 dBm | Temp: 40.4 C | Humi: 39.0 %[0m
+[0;32mI (220020) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -18 dBm | Temp: 40.5 C | Humi: 39.0 %[0m
+[0;32mI (221030) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -24 dBm | Temp: 40.5 C | Humi: 39.0 %[0m
+[0;32mI (223030) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -19 dBm | Temp: 40.4 C | Humi: 39.0 %[0m
+[0;32mI (227040) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -20 dBm | Temp: 40.3 C | Humi: 39.0 %[0m
+[0;32mI (230060) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -24 dBm | Temp: 40.3 C | Humi: 38.0 %[0m
+[0;32mI (232070) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -20 dBm | Temp: 40.8 C | Humi: 38.0 %[0m
+[0;32mI (233070) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -19 dBm | Temp: 40.4 C | Humi: 38.0 %[0m
+[0;32mI (235080) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -22 dBm | Temp: 40.8 C | Humi: 38.0 %[0m
+[0;32mI (237080) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -19 dBm | Temp: 40.4 C | Humi: 38.0 %[0m
+[0;32mI (239090) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -23 dBm | Temp: 40.8 C | Humi: 38.0 %[0m
+[0;32mI (240090) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -21 dBm | Temp: 40.8 C | Humi: 38.0 %[0m
+[0;32mI (242100) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -19 dBm | Temp: 40.4 C | Humi: 38.0 %[0m
+[0;32mI (243100) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -22 dBm | Temp: 40.9 C | Humi: 37.0 %[0m
+[0;32mI (245110) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -20 dBm | Temp: 40.1 C | Humi: 37.0 %[0m
+[0;32mI (246110) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -19 dBm | Temp: 40.1 C | Humi: 37.0 %[0m
+[0;32mI (248130) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -21 dBm | Temp: 40.9 C | Humi: 37.0 %[0m
+[0;32mI (250140) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -20 dBm | Temp: 40.4 C | Humi: 37.0 %[0m
+[0;32mI (254160) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -20 dBm | Temp: 40.3 C | Humi: 37.0 %[0m
+[0;32mI (256170) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -19 dBm | Temp: 40.5 C | Humi: 37.0 %[0m
+[0;32mI (257170) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -21 dBm | Temp: 40.3 C | Humi: 37.0 %[0m
+[0;32mI (259180) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -20 dBm | Temp: 40.2 C | Humi: 37.0 %[0m
+[0;32mI (262210) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -23 dBm | Temp: 40.8 C | Humi: 36.0 %[0m
+[0;32mI (264220) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -34 dBm | Temp: 40.5 C | Humi: 37.0 %[0m
+[0;32mI (265220) BLE_RECV: [98:a3:16:eb:c4:66] RSSI: -25 dBm | Temp: 40.7 C | Humi: 36.0 %[0m

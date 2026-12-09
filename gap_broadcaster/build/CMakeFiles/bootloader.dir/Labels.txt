@@ -1,0 +1,13 @@
+# Target labels
+ bootloader
+# Source files and their labels
+/home/dung/esp/Temperature_Humi_BLE_MQTT/gatt_client/build/CMakeFiles/bootloader
+/home/dung/esp/Temperature_Humi_BLE_MQTT/gatt_client/build/CMakeFiles/bootloader.rule
+/home/dung/esp/Temperature_Humi_BLE_MQTT/gatt_client/build/CMakeFiles/bootloader-complete.rule
+/home/dung/esp/Temperature_Humi_BLE_MQTT/gatt_client/build/bootloader-prefix/src/bootloader-stamp/bootloader-build.rule
+/home/dung/esp/Temperature_Humi_BLE_MQTT/gatt_client/build/bootloader-prefix/src/bootloader-stamp/bootloader-configure.rule
+/home/dung/esp/Temperature_Humi_BLE_MQTT/gatt_client/build/bootloader-prefix/src/bootloader-stamp/bootloader-download.rule
+/home/dung/esp/Temperature_Humi_BLE_MQTT/gatt_client/build/bootloader-prefix/src/bootloader-stamp/bootloader-install.rule
+/home/dung/esp/Temperature_Humi_BLE_MQTT/gatt_client/build/bootloader-prefix/src/bootloader-stamp/bootloader-mkdir.rule
+/home/dung/esp/Temperature_Humi_BLE_MQTT/gatt_client/build/bootloader-prefix/src/bootloader-stamp/bootloader-patch.rule
+/home/dung/esp/Temperature_Humi_BLE_MQTT/gatt_client/build/bootloader-prefix/src/bootloader-stamp/bootloader-update.rule
