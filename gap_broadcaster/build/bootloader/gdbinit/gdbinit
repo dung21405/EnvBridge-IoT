@@ -1,2 +1,0 @@
-source /home/dung/esp/Temperature_Humi_BLE_MQTT/gatt_client/build/bootloader/gdbinit/symbols
-source /home/dung/esp/Temperature_Humi_BLE_MQTT/gatt_client/build/bootloader/gdbinit/connect

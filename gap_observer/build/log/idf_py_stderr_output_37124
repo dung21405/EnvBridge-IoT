@@ -1,9 +1,0 @@
-CMake Error at /home/dung/esp/esp-idf/tools/cmake/project.cmake:472 (message):
-  Directory specified in EXTRA_COMPONENT_DIRS doesn't exist:
-  /home/dung/esp/gatt_server/common
-Call Stack (most recent call first):
-  /home/dung/esp/esp-idf/tools/cmake/project.cmake:556 (__project_init)
-  CMakeLists.txt:9 (project)
-
-
-ninja: error: rebuilding 'build.ninja': subcommand failed

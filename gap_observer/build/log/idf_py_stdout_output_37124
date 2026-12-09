@@ -1,4 +1,0 @@
-[0/1] Re-running CMake...
--- Configuring incomplete, errors occurred!
-FAILED: build.ninja 
-/opt/st/stm32cubeclt_1.19.0/CMake/bin/cmake --regenerate-during-build -S/home/dung/esp/gatt_server -B/home/dung/esp/gatt_server/build
