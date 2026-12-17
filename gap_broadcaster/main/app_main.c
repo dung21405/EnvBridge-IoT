@@ -1,186 +1,100 @@
+/*
+ * SPDX-FileCopyrightText: 2021-2026 Espressif Systems (Shanghai) CO LTD
+ *
+ * SPDX-License-Identifier: Unlicense OR CC0-1.0
+ */
+
+/****************************************************************************
+*
+* This demo showcases BLE GATT server. It can send adv data, be connected by client.
+* Run the gatt_client demo, the client demo will automatically connect to the gatt_server demo.
+* Client demo will enable gatt_server's notify after connection. The two devices will then exchange
+* data.
+*
+****************************************************************************/
+
+
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
-#include <stdbool.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "freertos/queue.h"
 #include "esp_system.h"
 #include "esp_log.h"
 #include "nvs_flash.h"
 #include "esp_bt.h"
 #include "esp_gap_ble_api.h"
 #include "esp_bt_main.h"
-#include "driver/uart.h"
-#include "min.h"
 
-static const char *TAG = "BLE_RECV";
+#include "dht11.h"
 
-/* ---------------- BLE ---------------- */
-#define TARGET_SERVICE_UUID     0x181A      // Environmental Sensing
-#define TARGET_COMPANY_ID       0xFFFF
+#include "sdkconfig.h"
 
-/* ---------------- UART1 ---------------- */
-#define MIN_UART_NUM            UART_NUM_1
-#define MIN_UART_BAUD           115200
-#define MIN_UART_TX_PIN         17
-#define UART_TX_BUF_SIZE        1024
-#define UART_RX_BUF_SIZE        256
+#define TAG "BLE_BROADCASTER"
 
-/* ---------------- MIN ---------------- */
-#define MIN_PORT                MIN_UART_NUM
-#define MIN_ID_SENSOR_DATA      0x01
+// Service UUID 16-bit
+#define ENV_SENSING_UUID_LSB 0x1A
+#define ENV_SENSING_UUID_MSB 0x18
 
-/* ---------------- FreeRTOS ---------------- */
-#define SENSOR_QUEUE_LEN        16
-#define MIN_TX_TASK_STACK       4096
-#define MIN_TX_TASK_PRIO        5
-
-typedef struct {
-    uint8_t  bda[6];
-    int8_t   rssi;
-    int16_t  raw_temp;
-    uint16_t raw_humi;
-    uint8_t  status;
-} sensor_msg_t;
-
-static struct min_context min;
-static uint8_t            s_sensor_seq = 0;
-static QueueHandle_t      s_sensor_queue = NULL;
-
-static esp_ble_scan_params_t ble_scan_params = {
-    .scan_type          = BLE_SCAN_TYPE_PASSIVE,
-    .own_addr_type      = BLE_ADDR_TYPE_PUBLIC,
-    .scan_filter_policy = BLE_SCAN_FILTER_ALLOW_ALL,
-    .scan_interval      = 0x50, // 50ms
-    .scan_window        = 0x30, // 30ms
-    .scan_duplicate     = BLE_SCAN_DUPLICATE_DISABLE
+static uint8_t adv_header[] = {
+    /* Flags */
+    0x02, ESP_BLE_AD_TYPE_FLAG, 0x06,               // Length 2, Data Type ESP_BLE_AD_TYPE_FLAG, Data 1 (LE General Discoverable Mode, BR/EDR Not Supported)
+    
+    0x03, ESP_BLE_AD_TYPE_16SRV_CMPL, ENV_SENSING_UUID_LSB, ENV_SENSING_UUID_MSB,
+    /* Complete 16-bit Service UUIDs */
+    (uint8_t)(3 + DHT11_PACKED_SIZE), ESP_BLE_AD_MANUFACTURER_SPECIFIC_TYPE, 0xFF, 0xFF
 };
 
-/**
- * Kiểm tra gói quảng bá có chứa Service UUID 16-bit mục tiêu không
- */
-static bool has_target_service_uuid16(const uint8_t *adv_data, uint8_t adv_len, uint16_t target_uuid)
-{
-    uint8_t uuid_len = 0;
-    const uint8_t *uuid_list = esp_ble_resolve_adv_data_by_type(
-        (uint8_t *)adv_data, adv_len, ESP_BLE_AD_TYPE_16SRV_CMPL, &uuid_len);
+_Static_assert(sizeof(adv_header) + DHT11_PACKED_SIZE <= 31,
+               "Total BLE Legacy Advertising data exceeds 31 bytes!");
 
-    if (uuid_list == NULL) {
-        uuid_list = esp_ble_resolve_adv_data_by_type(
-            (uint8_t *)adv_data, adv_len, ESP_BLE_AD_TYPE_16SRV_PART, &uuid_len);
-    }
+static uint8_t raw_adv_data[sizeof(adv_header) + DHT11_PACKED_SIZE];
 
-    if (uuid_list == NULL || uuid_len < 2) {
-        return false;
-    }
+// Vị trí (index) của nhiệt độ và độ ẩm trong mảng raw_adv_data để dễ cập nhật
+#define TEMP_DATA_INDEX (sizeof(raw_adv_data) - 2)
+#define HUMI_DATA_INDEX (sizeof(raw_adv_data) - 1)
 
-    for (uint8_t i = 0; i + 1 < uuid_len; i += 2) {
-        uint16_t uuid = (uint16_t)(uuid_list[i + 1] << 8) | uuid_list[i];
-        if (uuid == target_uuid) {
-            return true;
-        }
-    }
-    return false;
-}
+static esp_ble_adv_params_t adv_params = {
+    .adv_int_min        = ESP_BLE_GAP_ADV_ITVL_MS(500),      // Advertising Interval
+    .adv_int_max        = ESP_BLE_GAP_ADV_ITVL_MS(1000),
+    .adv_type           = ADV_TYPE_NONCONN_IND,             // Mode Broadcaster no connection
+    .own_addr_type      = BLE_ADDR_TYPE_PUBLIC,             
+    //.peer_addr            =
+    //.peer_addr_type       =
+    .channel_map        = ADV_CHNL_ALL,                     // All channel (37, 38, 39)
+    .adv_filter_policy = ADV_FILTER_ALLOW_SCAN_ANY_CON_ANY,
+};
 
-/**
- * Producer: Phân tích nhanh gói quảng bá và đẩy vào FreeRTOS Queue
- */
-static void parse_broadcaster_adv(const uint8_t *bda, const uint8_t *adv_data, uint8_t adv_len, int rssi)
-{
-    if (!has_target_service_uuid16(adv_data, adv_len, TARGET_SERVICE_UUID)) {
-        return;
-    }
-
-    uint8_t mfg_len = 0;
-    const uint8_t *mfg_data = esp_ble_resolve_adv_data_by_type(
-        (uint8_t *)adv_data, adv_len, ESP_BLE_AD_MANUFACTURER_SPECIFIC_TYPE, &mfg_len);
-
-    if (mfg_data == NULL || mfg_len < 7) {
-        return;
-    }
-
-    uint16_t company_id = (uint16_t)(mfg_data[1] << 8) | mfg_data[0];
-    if (company_id != TARGET_COMPANY_ID) {
-        return;
-    }
-
-    const uint8_t *p = &mfg_data[2];
-    sensor_msg_t msg;
-    memcpy(msg.bda, bda, 6);
-    msg.rssi     = (int8_t)rssi;
-    msg.raw_temp = (int16_t)((p[1] << 8) | p[0]);
-    msg.raw_humi = (uint16_t)((p[3] << 8) | p[2]);
-    msg.status   = p[4];
-
-    // Đẩy vào queue không block (timeout = 0) để không làm chậm BLE callback
-    if (s_sensor_queue != NULL) {
-        if (xQueueSend(s_sensor_queue, &msg, 0) != pdTRUE) {
-            ESP_LOGW(TAG, "Sensor queue full, dropping packet");
-        }
-    }
-}
-
-/**
- * Consumer Task: Nhận dữ liệu từ Queue, đóng gói MIN frame và gửi qua UART1
- */
-static void min_tx_task(void *pvParameters)
-{
-    sensor_msg_t msg;
-    uint8_t payload[13];
-
-    while (1) {
-        // Chờ dữ liệu mới từ queue (không tốn CPU khi không có gói tin)
-        if (xQueueReceive(s_sensor_queue, &msg, portMAX_DELAY) == pdTRUE) {
-            ESP_LOGI(TAG, "[" ESP_BD_ADDR_STR "] RSSI: %d dBm | Temp: %.1f C | Humi: %.1f %% | Status: %u",
-                     ESP_BD_ADDR_HEX(msg.bda), msg.rssi,
-                     msg.raw_temp / 10.0f, msg.raw_humi / 10.0f, msg.status);
-
-            memcpy(&payload[0], msg.bda, 6);
-            payload[6]  = (uint8_t)msg.rssi;
-            payload[7]  = (uint8_t)(msg.raw_temp & 0xFF);
-            payload[8]  = (uint8_t)((msg.raw_temp >> 8) & 0xFF);
-            payload[9]  = (uint8_t)(msg.raw_humi & 0xFF);
-            payload[10] = (uint8_t)((msg.raw_humi >> 8) & 0xFF);
-            payload[11] = msg.status;
-            payload[12] = s_sensor_seq++;
-
-            min_send_frame(&min, MIN_ID_SENSOR_DATA, payload, sizeof(payload));
-        }
-    }
-}
+static bool is_advertising = false;
 
 static void gap_event_handler(esp_gap_ble_cb_event_t event, esp_ble_gap_cb_param_t *param)
 {
     switch (event) {
-    case ESP_GAP_BLE_SCAN_PARAM_SET_COMPLETE_EVT:
-        if (param->scan_param_cmpl.status == ESP_BT_STATUS_SUCCESS) {
-            esp_ble_gap_start_scanning(0);
+    case ESP_GAP_BLE_ADV_DATA_RAW_SET_COMPLETE_EVT:
+        if (param->adv_data_raw_cmpl.status == ESP_BT_STATUS_SUCCESS) {
+            if (!is_advertising) {
+                esp_ble_gap_start_advertising(&adv_params);
+            }
         } else {
-            ESP_LOGE(TAG, "Set scan params failed, status %d", param->scan_param_cmpl.status);
+            ESP_LOGE(TAG, "Set raw adv data failed, status %d", param->adv_data_raw_cmpl.status);
         }
         break;
 
-    case ESP_GAP_BLE_SCAN_START_COMPLETE_EVT:
-        if (param->scan_start_cmpl.status == ESP_BT_STATUS_SUCCESS) {
-            ESP_LOGI(TAG, "BLE Observer started (Filtering UUID: 0x%04X)...", TARGET_SERVICE_UUID);
+    case ESP_GAP_BLE_ADV_START_COMPLETE_EVT:
+        if (param->adv_start_cmpl.status == ESP_BT_STATUS_SUCCESS) {
+            is_advertising = true;
+            ESP_LOGI(TAG, "Broadcaster started successfully");
         } else {
-            ESP_LOGE(TAG, "Scan start failed, status %d", param->scan_start_cmpl.status);
+            ESP_LOGE(TAG, "Advertising start failed, status %d", param->adv_start_cmpl.status);
         }
         break;
 
-    case ESP_GAP_BLE_SCAN_RESULT_EVT:
-        if (param->scan_rst.search_evt == ESP_GAP_SEARCH_INQ_RES_EVT) {
-            parse_broadcaster_adv(param->scan_rst.bda,
-                                  param->scan_rst.ble_adv,
-                                  param->scan_rst.adv_data_len,
-                                  param->scan_rst.rssi);
+    case ESP_GAP_BLE_ADV_STOP_COMPLETE_EVT:
+        if (param->adv_stop_cmpl.status == ESP_BT_STATUS_SUCCESS) {
+            is_advertising = false;
+            ESP_LOGI(TAG, "Advertising stopped");
         }
-        break;
-
-    case ESP_GAP_BLE_SCAN_STOP_COMPLETE_EVT:
-        ESP_LOGI(TAG, "BLE Observer scanning stopped");
         break;
 
     default:
@@ -188,62 +102,97 @@ static void gap_event_handler(esp_gap_ble_cb_event_t event, esp_ble_gap_cb_param
     }
 }
 
-static void min_uart_init(void)
+void ble_update_dht11_payload(const uint8_t *payload, size_t len)
 {
-    const uart_config_t uart_config = {
-        .baud_rate  = MIN_UART_BAUD,
-        .data_bits  = UART_DATA_8_BITS,
-        .parity     = UART_PARITY_DISABLE,
-        .stop_bits  = UART_STOP_BITS_1,
-        .flow_ctrl  = UART_HW_FLOWCTRL_DISABLE,
-        .source_clk = UART_SCLK_DEFAULT,
-    };
+    if (payload == NULL || len > DHT11_PACKED_SIZE) {
+        ESP_LOGE(TAG, "Invalid payload length: %u", (unsigned)len);
+        return;
+    }
 
-    ESP_ERROR_CHECK(uart_driver_install(MIN_UART_NUM, UART_RX_BUF_SIZE, UART_TX_BUF_SIZE, 0, NULL, 0));
-    ESP_ERROR_CHECK(uart_param_config(MIN_UART_NUM, &uart_config));
-    ESP_ERROR_CHECK(uart_set_pin(MIN_UART_NUM, MIN_UART_TX_PIN, UART_PIN_NO_CHANGE,
-                                 UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE));
+    // Chép dữ liệu mới vào ngay sau phần adv_header
+    memcpy(&raw_adv_data[sizeof(adv_header)], payload, len);
 
-    min_init_context(&min, MIN_PORT);
+    esp_err_t ret = esp_ble_gap_config_adv_data_raw(raw_adv_data, sizeof(adv_header) + len);
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "Update adv data failed: %s", esp_err_to_name(ret));
+    }
+}
 
-    ESP_LOGI(TAG, "UART1 MIN TX ready: TX=GPIO%d @%d baud", MIN_UART_TX_PIN, MIN_UART_BAUD);
+void dht11_consumer_task(void *pvParameters)
+{
+    dht11_data_t data;
+    uint8_t payload[DHT11_PACKED_SIZE];
+
+    for (;;) {
+        /* Block cho đến khi task DHT11 đọc xong lần mới */
+        if (dht11_wait_new_data(&data, portMAX_DELAY)) {
+            size_t len = dht11_pack(&data, payload, sizeof(payload));
+            ESP_LOGI(TAG, "DHT11: T=%.1f C, H=%.1f %% (packed %u bytes)",
+                     data.temperature, data.humidity, (unsigned)len);
+
+            ble_update_dht11_payload(payload, len);
+        }
+    }
 }
 
 void app_main(void)
 {
-    min_uart_init();
+    esp_err_t ret;
 
-    // 1. Khởi tạo Queue và Task gửi MIN trước khi bật BLE
-    s_sensor_queue = xQueueCreate(SENSOR_QUEUE_LEN, sizeof(sensor_msg_t));
-    configASSERT(s_sensor_queue != NULL);
+    memset(raw_adv_data, 0, sizeof(raw_adv_data));
+    memcpy(raw_adv_data, adv_header, sizeof(adv_header));
 
-    BaseType_t task_ok = xTaskCreate(
-        min_tx_task,
-        "min_tx_task",
-        MIN_TX_TASK_STACK,
-        NULL,
-        MIN_TX_TASK_PRIO,
-        NULL
-    );
-    configASSERT(task_ok == pdPASS);
-
-    // 2. Khởi tạo NVS và BLE stack
-    esp_err_t ret = nvs_flash_init();
+    // Initialize NVS.
+    ret = nvs_flash_init();
     if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
         ESP_ERROR_CHECK(nvs_flash_erase());
         ret = nvs_flash_init();
     }
-    ESP_ERROR_CHECK(ret);
+    ESP_ERROR_CHECK( ret );
 
     ESP_ERROR_CHECK(esp_bt_controller_mem_release(ESP_BT_MODE_CLASSIC_BT));
 
     esp_bt_controller_config_t bt_cfg = BT_CONTROLLER_INIT_CONFIG_DEFAULT();
-    ESP_ERROR_CHECK(esp_bt_controller_init(&bt_cfg));
-    ESP_ERROR_CHECK(esp_bt_controller_enable(ESP_BT_MODE_BLE));
+    ret = esp_bt_controller_init(&bt_cfg);
+    if (ret) {
+        ESP_LOGE(TAG, "%s initialize controller failed: %s", __func__, esp_err_to_name(ret));
+        return;
+    }
 
-    ESP_ERROR_CHECK(esp_bluedroid_init());
-    ESP_ERROR_CHECK(esp_bluedroid_enable());
+    ret = esp_bt_controller_enable(ESP_BT_MODE_BLE);
+    if (ret) {
+        ESP_LOGE(TAG, "%s enable controller failed: %s", __func__, esp_err_to_name(ret));
+        return;
+    }
 
-    ESP_ERROR_CHECK(esp_ble_gap_register_callback(gap_event_handler));
-    ESP_ERROR_CHECK(esp_ble_gap_set_scan_params(&ble_scan_params));
+    ret = esp_bluedroid_init();
+    if (ret) {
+        ESP_LOGE(TAG, "%s init bluetooth failed: %s", __func__, esp_err_to_name(ret));
+        return;
+    }
+
+    ret = esp_bluedroid_enable();
+    if (ret) {
+        ESP_LOGE(TAG, "%s enable bluetooth failed: %s", __func__, esp_err_to_name(ret));
+        return;
+    }
+    // Note: Avoid performing time-consuming operations within callback functions.
+
+    
+    ret = esp_ble_gap_register_callback(gap_event_handler);
+    if (ret){
+        ESP_LOGE(TAG, "gap register error, error code = %x", ret);
+        return;
+    }
+    ret = esp_ble_gap_config_adv_data_raw(raw_adv_data, sizeof(raw_adv_data));
+    if (ret){
+        ESP_LOGE(TAG, "Initial adv config failed, error code = %x", ret);
+        return;
+    }
+
+    dht11_init(GPIO_NUM_4);
+    dht11_task_start(DHT11_DEFAULT_PERIOD_MS, DHT11_TASK_PRIORITY);
+    xTaskCreate(dht11_consumer_task, "dht11_consumer", 4096, NULL, 4, NULL);
+
+    return;
 }
