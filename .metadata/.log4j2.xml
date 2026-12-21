@@ -2,7 +2,7 @@
 <Configuration status="info">
     <ThresholdFilter level="INFO"/>
     <Appenders>
-        <RollingFile name="DEBUGFILE" fileName="/home/dung/esp/Temperature_Humi_BLE_MQTT/.metadata/.ide.log" filePattern="/home/dung/esp/Temperature_Humi_BLE_MQTT/.metadata/.ide.log-%d{yyyy-MM-dd}.log">
+        <RollingFile name="DEBUGFILE" fileName="/home/dung/Documents/HCMUS/2026-2027/HK1/GiaoTiepMayTinh/Project/.metadata/.ide.log" filePattern="/home/dung/Documents/HCMUS/2026-2027/HK1/GiaoTiepMayTinh/Project/.metadata/.ide.log-%d{yyyy-MM-dd}.log">
             <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss,SSS} [%p] %c{1}:%L - %m%n" />
             <Policies>
                 <TimeBasedTriggeringPolicy interval="1" modulate="true" />

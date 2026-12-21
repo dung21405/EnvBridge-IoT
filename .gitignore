@@ -35,8 +35,11 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-receiver_data/
 .metadata/*
+
+receive_data/Debug
+receive_data/.*
+receive_data/receive*
 
 certs/
 
