@@ -36,3 +36,4 @@ __pycache__/
 Thumbs.db
 
 receiver_data/
+.metadata/*
