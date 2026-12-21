@@ -37,3 +37,6 @@ Thumbs.db
 
 receiver_data/
 .metadata/*
+
+certs/
+

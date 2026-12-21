@@ -82,12 +82,18 @@ static void min_uart_tx_task(void *args)
     (void)args;
     sensor_msg_t msg;
     uint8_t      payload[MIN_SENSOR_PAYLOAD_LEN];
+    char         mqtt_json[160];
     uint8_t      seq = 0;
 
     while (1) {
         xQueueReceive(s_sensor_queue, &msg, portMAX_DELAY);
+
+        float   temp    = msg.raw_temp / 10.0f;
+        float   humi    = msg.raw_humi / 10.0f;
+        uint8_t cur_seq = seq++;
+
         ESP_LOGI(TAG, "[" ESP_BD_ADDR_STR "] RSSI: %d dBm | Temp: %.1f C | Humi: %.1f %% | Status: %d",
-                ESP_BD_ADDR_HEX(msg.bda), msg.rssi, msg.raw_temp / 10.0f, msg.raw_humi / 10.0f, (int8_t)msg.status);
+                 ESP_BD_ADDR_HEX(msg.bda), msg.rssi, temp, humi, (int8_t)msg.status);
 
         memcpy(&payload[0], msg.bda, ESP_BD_ADDR_LEN);
         payload[6]  = (uint8_t)msg.rssi;
@@ -96,8 +102,21 @@ static void min_uart_tx_task(void *args)
         payload[9]  = (uint8_t)(msg.raw_humi & 0xFF);
         payload[10] = (uint8_t)((msg.raw_humi >> 8) & 0xFF);
         payload[11] = msg.status;
-        payload[12] = seq++;
+        payload[12] = cur_seq;
         min_send_frame(&min_ctx, MIN_ID_SENSOR_DATA, payload, sizeof(payload));
+
+        // Publisher data JSON lên Mosquitto (Pi 4) nếu MQTTS đang kết nối
+        if (mqtt_app_is_connected()) {
+            int len = snprintf(mqtt_json, sizeof(mqtt_json),
+                               "{\"mac\":\"" ESP_BD_ADDR_STR "\",\"rssi\":%d,"
+                               "\"temp\":%.1f,\"humi\":%.1f,\"status\":%u,\"seq\":%u}",
+                               ESP_BD_ADDR_HEX(msg.bda), msg.rssi,
+                               temp, humi, msg.status, cur_seq);
+            if (len > 0 && len < (int)sizeof(mqtt_json)) {
+                ESP_LOGI("MQTT", "pulish success");
+                mqtt_app_publish(MQTT_PUB_TOPIC_DATA, mqtt_json, len, 0, 0);
+            }
+        }
     }
 }
 
@@ -113,7 +132,9 @@ void app_main(void)
     }
     ESP_ERROR_CHECK(ret);
 
+    //Start wifi and mqtt client
     wifi_sta_start();
+    mqtt_app_start();
 
     // 2. Tạo 1 Queue duy nhất
     s_sensor_queue = xQueueCreate(16, sizeof(sensor_msg_t));
@@ -124,5 +145,5 @@ void app_main(void)
     min_init_context(&min_ctx, MIN_PORT);
     ble_stack_init(gap_event_handler);
 
-    xTaskCreate(min_uart_tx_task, "min_uart_tx", 4096, NULL, 5, NULL);
+    xTaskCreate(min_uart_tx_task, "min_uart_tx", 6144, NULL, 5, NULL);
 }
