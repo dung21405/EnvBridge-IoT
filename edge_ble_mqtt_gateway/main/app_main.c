@@ -16,6 +16,7 @@
 #include "app_mqtt.h"
 #include "uart.h"
 #include "app_ble.h"
+#include "wifi_sta.h"
 
 
 static const char *TAG = "BLE_OBSERVER";
@@ -111,6 +112,8 @@ void app_main(void)
         ret = nvs_flash_init();
     }
     ESP_ERROR_CHECK(ret);
+
+    wifi_sta_start();
 
     // 2. Tạo 1 Queue duy nhất
     s_sensor_queue = xQueueCreate(16, sizeof(sensor_msg_t));
