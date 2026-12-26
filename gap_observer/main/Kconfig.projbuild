@@ -17,3 +17,29 @@ menu "Example Configuration"
             This config the pipeline id for CI test. Only for internal used.
 
 endmenu
+
+menu "MQTT Publisher (Wi-Fi)"
+
+    config OBS_WIFI_SSID
+        string "Ten Wi-Fi cua broker (SSID)"
+        default "ESP_BROKER"
+
+    config OBS_WIFI_PASSWORD
+        string "Mat khau Wi-Fi cua broker"
+        default "esp32mqtt"
+        help
+            Phai giong mat khau da dat o project mqtt_broker.
+
+    config OBS_BROKER_URI
+        string "Dia chi broker"
+        default "mqtt://192.168.4.1:1883"
+
+    config OBS_TOPIC
+        string "Topic de gui du lieu"
+        default "doan/gtmt/dht11"
+
+    config OBS_PUBLISH_MIN_MS
+        int "Khoang cach toi thieu giua 2 lan gui (ms)"
+        default 2000
+
+endmenu

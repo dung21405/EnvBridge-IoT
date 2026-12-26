@@ -1,0 +1,2 @@
+# Mosquitto chay trong main task nen can stack lon hon mac dinh
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192

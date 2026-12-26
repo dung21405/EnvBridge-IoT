@@ -1,0 +1,21 @@
+menu "MQTT Subscriber"
+
+    config SUB_WIFI_SSID
+        string "Ten Wi-Fi cua broker (SSID)"
+        default "ESP_BROKER"
+
+    config SUB_WIFI_PASSWORD
+        string "Mat khau Wi-Fi cua broker"
+        default "esp32mqtt"
+        help
+            Phai giong mat khau da dat o project mqtt_broker.
+
+    config SUB_BROKER_URI
+        string "Dia chi broker"
+        default "mqtt://192.168.4.1:1883"
+
+    config SUB_TOPIC
+        string "Topic can nhan"
+        default "doan/gtmt/dht11"
+
+endmenu

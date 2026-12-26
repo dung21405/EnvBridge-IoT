@@ -13,6 +13,7 @@
 #include "esp_bt_main.h"
 #include "driver/uart.h"
 #include "min.h"
+#include "wifi_mqtt.h"
 
 static const char *TAG = "BLE_OBSERVER";
 
@@ -180,6 +181,9 @@ static void min_uart_tx_task(void *args)
         payload[11] = msg.status;
         payload[12] = seq++;
         min_send_frame(&min_ctx, MIN_ID_SENSOR_DATA, payload, sizeof(payload));
+
+        // Gui them len broker MQTT (bo qua neu chua noi Wi-Fi/broker)
+        mqtt_publish_sensor(msg.bda, msg.rssi, msg.raw_temp, msg.raw_humi, msg.status, payload[12]);
     }
 }
 
@@ -220,7 +224,7 @@ static void ble_stack_init(void)
 
 void app_main(void)
 {
-    // 1. Khởi tạo NVS
+    // 1. Khởi tạo NVS, nơi mà lưu trữ dữ liệu (flash) vẫn còn dữ liệu khi tắt nguồn
     esp_err_t ret = nvs_flash_init();
     if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
         ESP_ERROR_CHECK(nvs_flash_erase());
@@ -232,9 +236,14 @@ void app_main(void)
     s_sensor_queue = xQueueCreate(16, sizeof(sensor_msg_t));
     configASSERT(s_sensor_queue != NULL);
 
-    // 3. Khởi tạo UART1/MIN và BLE
+    // 3. Wi-Fi + MQTT (nối vào Wi-Fi của broker, tự kết nối lại khi mất)
+    wifi_mqtt_start();
+
+    // 4. Khởi tạo UART1/MIN và BLE
     min_uart_init();
+    //Bật classic  BT, controller BLE,Bluedroid, đăng kí gap_event_hanđler
     ble_stack_init();
+    
     ESP_ERROR_CHECK(esp_ble_gap_set_scan_params(&s_ble_scan_params));
 
     xTaskCreate(min_uart_tx_task, "min_uart_tx", 4096, NULL, 5, NULL);

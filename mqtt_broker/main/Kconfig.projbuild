@@ -1,0 +1,28 @@
+menu "MQTT Broker (SoftAP)"
+
+    config BROKER_WIFI_SSID
+        string "Ten Wi-Fi do broker phat ra (SSID)"
+        default "ESP_BROKER"
+
+    config BROKER_WIFI_PASSWORD
+        string "Mat khau Wi-Fi (>= 8 ky tu, de trong = Wi-Fi mo)"
+        default "esp32mqtt"
+        help
+            Hay doi mat khau nay trong menuconfig. Observer va Subscriber
+            phai dung cung SSID va mat khau.
+
+    config BROKER_WIFI_CHANNEL
+        int "Kenh Wi-Fi"
+        range 1 13
+        default 6
+
+    config BROKER_WIFI_MAX_CONN
+        int "So thiet bi toi da ket noi"
+        range 1 8
+        default 4
+
+    config BROKER_PORT
+        int "Cong MQTT"
+        default 1883
+
+endmenu

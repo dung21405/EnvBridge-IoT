@@ -12,8 +12,6 @@
 * data.
 *
 ****************************************************************************/
-
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -37,6 +35,7 @@
 #define ENV_SENSING_UUID_LSB 0x1A
 #define ENV_SENSING_UUID_MSB 0x18
 
+//phần đầu của gói quảng bá BLE
 static uint8_t adv_header[] = {
     /* Flags */
     0x02, ESP_BLE_AD_TYPE_FLAG, 0x06,               // Length 2, Data Type ESP_BLE_AD_TYPE_FLAG, Data 1 (LE General Discoverable Mode, BR/EDR Not Supported)
